@@ -53,7 +53,7 @@ final class PlaybackHistoryNotifierProvider
 }
 
 String _$playbackHistoryNotifierHash() =>
-    r'9abe2d463f89c66f093dc3e2f158ade5c98e22f3';
+    r'b3fb23b53ba53cd5efaa9dcb01ce4f2948141f55';
 
 final class PlaybackHistoryNotifierFamily extends $Family
     with

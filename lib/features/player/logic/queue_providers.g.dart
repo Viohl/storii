@@ -41,7 +41,7 @@ final class QueueNotifierProvider
   }
 }
 
-String _$queueNotifierHash() => r'8eb3501edf195eb6b42f19d815347204460bf7d8';
+String _$queueNotifierHash() => r'239c651251534888a74003e145b4cd008196b6de';
 
 abstract class _$QueueNotifier extends $Notifier<QueueState> {
   QueueState build();

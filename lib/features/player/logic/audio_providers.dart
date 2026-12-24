@@ -7,6 +7,7 @@ import 'package:storii/api/abs/abs_api.dart';
 import 'package:storii/app/logs/log_service.dart';
 import 'package:storii/app/models/chapter.dart';
 import 'package:storii/app/providers/authenticated_user_provider.dart';
+import 'package:storii/app/providers/connection_providers.dart';
 import 'package:storii/app/providers/is_background_provider.dart';
 import 'package:storii/app/providers/repository_providers.dart';
 import 'package:storii/app/providers/settings_provider.dart';
@@ -138,6 +139,7 @@ class AudioPlayerNotifier extends _$AudioPlayerNotifier {
       loadingItemId: itemId,
       loadingEpisodeId: episodeId,
     );
+    final load = audioHandler.beginLoad();
     try {
       final download = ref.read(downloadItemProvider(itemId, episodeId));
       final isFullyDownloaded =
@@ -163,6 +165,7 @@ class AudioPlayerNotifier extends _$AudioPlayerNotifier {
               isSameUser: isSameUser,
             );
       } else {
+        await ref.read(activeServerUrlProvider.notifier).settled;
         final user = await ref.read(authenticatedUserProvider.future);
         repo = ref.read(itemRepositoryProvider(user));
         session = await ref
@@ -205,18 +208,21 @@ class AudioPlayerNotifier extends _$AudioPlayerNotifier {
         forAndroidAuto: forAndroidAuto,
       );
 
-      await audioHandler.setSources(
+      final loaded = await audioHandler.setSources(
         sources,
         initialIndex: index,
         initialPosition: position,
       );
 
       state = const AudioPlayerState();
+      // the player shows the error; pressing play loads it again
+      if (!loaded) return;
       try {
         await audioHandler.statusStream
             .firstWhere((s) => s == .ready)
             .timeout(const Duration(seconds: 10));
-        if (autoplay) {
+        final playRequested = audioHandler.endLoad(load);
+        if (autoplay || playRequested) {
           await audioHandler.play();
         }
       } on TimeoutException {
@@ -237,6 +243,8 @@ class AudioPlayerNotifier extends _$AudioPlayerNotifier {
       );
       state = const AudioPlayerState();
       throw error;
+    } finally {
+      audioHandler.endLoad(load);
     }
   }
 }

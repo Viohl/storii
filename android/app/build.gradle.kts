@@ -27,7 +27,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.likhithpraveenk.storii"
+        // its own id, so it installs beside the original
+        applicationId = "io.viohl.storii"
         minSdk = 24
         targetSdk = 37
         versionCode = flutter.versionCode

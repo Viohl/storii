@@ -14,6 +14,8 @@ import 'package:storii/storage/local/downloaded_items_store.dart';
 
 part 'item_detail_provider.g.dart';
 
+const downloadedItemPatience = Duration(seconds: 3);
+
 @Riverpod(keepAlive: true)
 class ItemDetail extends _$ItemDetail {
   @override
@@ -46,13 +48,31 @@ class ItemDetail extends _$ItemDetail {
       throw 'Downloaded media from a different server';
     }
 
-    final user = await ref.watch(authenticatedUserProvider.future);
-    final repo = ref.watch(itemRepositoryProvider(user));
+    Future<LibraryItem> fetch() async {
+      final user = await ref.watch(authenticatedUserProvider.future);
+      final repo = ref.watch(itemRepositoryProvider(user));
+      return repo.getItem(id, includeProgress: true);
+    }
+
     try {
-      final remoteItem = await repo.getItem(id, includeProgress: true);
-      return remoteItem;
+      final localItem = await store.get(id);
+      final remote = fetch();
+      if (localItem == null) return await remote;
+
+      // a downloaded item doesn't wait long for a server that may be away
+      return await remote.timeout(
+        downloadedItemPatience,
+        onTimeout: () {
+          unawaited(
+            remote.then((item) {
+              if (ref.mounted) state = AsyncData(item);
+            }, onError: (_) {}),
+          );
+          return localItem;
+        },
+      );
     } on AppError catch (error) {
-      if (error.type == .network || error.type == .timeout) {
+      if (error.type != .notFound) {
         final localItem = await store.get(id);
         if (localItem != null) return localItem;
       }

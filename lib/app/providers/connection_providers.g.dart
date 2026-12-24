@@ -282,7 +282,7 @@ final class ActiveServerUrlProvider
   }
 }
 
-String _$activeServerUrlHash() => r'ed9b1c2923fb70e60d36e5a9c3c63b510b36ee30';
+String _$activeServerUrlHash() => r'5053f5b3075d6466632e102795d3f9cf83b7ede3';
 
 abstract class _$ActiveServerUrl extends $Notifier<Uri> {
   Uri build();

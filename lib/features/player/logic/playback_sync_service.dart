@@ -18,7 +18,9 @@ class PlaybackSyncService {
   final OnSync onSync;
   final OnSessionClose onClose;
   final OnMarkComplete onMarkComplete;
-  final Duration Function() getPosition;
+
+  /// Null while the session's media has not loaded
+  final Duration? Function() getPosition;
   final bool Function() isPlaying;
   final Duration Function() getSyncInterval;
   final PlaybackHistoryNotifier history;
@@ -91,13 +93,18 @@ class PlaybackSyncService {
     bool playbackError = false,
     bool closing = false,
   }) async {
+    final position = getPosition();
     final listened = _accumulator.snapshotAndReset(keepRunning: keepRunning);
+    if (position == null) {
+      // never overwrite saved progress with a position nobody listened to
+      _accumulator.rollback(listened);
+      return;
+    }
     if (listened.inMilliseconds < 200 && kind != .play) {
       _accumulator.rollback(listened);
       return;
     }
 
-    final position = getPosition();
     final event = PlaybackEvent(
       timestamp: DateTime.now(),
       position: position,

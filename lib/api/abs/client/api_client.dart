@@ -86,7 +86,13 @@ class ApiClient {
 
     try {
       final refreshDio = Dio(
-        BaseOptions(baseUrl: baseUrl.toString(), headers: _dio.options.headers),
+        BaseOptions(
+          baseUrl: baseUrl.toString(),
+          headers: _dio.options.headers,
+          connectTimeout: const Duration(seconds: 15),
+          sendTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 15),
+        ),
       )..interceptors.addAll([...?interceptors]);
 
       final res = await refreshDio.post(
@@ -102,6 +108,19 @@ class ApiClient {
       }) {
         await onTokensUpdated?.call(access, refresh);
         return true;
+      }
+      return false;
+    } on DioException catch (e, st) {
+      log('Token Refresh Failed: $e', name: 'ApiClient', stackTrace: st);
+      final code = e.response?.statusCode;
+      // no answer, or a server in trouble, says nothing about the login
+      if (code == null || code >= 500) rethrow;
+      // another client (local or remote address) may have used this token
+      // first and be about to save the new one
+      for (var i = 0; i < 10; i++) {
+        final current = await getRefreshToken?.call();
+        if (current != null && current != refreshToken) return true;
+        await Future<void>.delayed(const Duration(milliseconds: 300));
       }
       return false;
     } catch (e, st) {

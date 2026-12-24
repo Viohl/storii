@@ -13,7 +13,8 @@ abstract class AppAudioPlayer {
   Stream<double> get volumeStream;
   Stream<double> get speedStream;
 
-  Future<void> setAudioSources(
+  /// Returns whether the sources could be loaded
+  Future<bool> setAudioSources(
     List<AppAudioSource> sources, {
     required int initialIndex,
     required Duration initialPosition,

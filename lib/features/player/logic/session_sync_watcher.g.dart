@@ -42,7 +42,7 @@ final class SessionSyncWatcherProvider
 }
 
 String _$sessionSyncWatcherHash() =>
-    r'33fc39bd9bcb1d3a91209788d3b9c1a1ec6a1208';
+    r'bc153223eca662675b8c9c3a46ccb35b13c99914';
 
 abstract class _$SessionSyncWatcher extends $Notifier<void> {
   void build();

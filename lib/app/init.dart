@@ -16,6 +16,7 @@ import 'package:storii/features/player/logic/android_auto_helper.dart';
 import 'package:storii/features/player/logic/audio_handler.dart';
 import 'package:storii/features/player/logic/audio_providers.dart';
 import 'package:storii/features/player/logic/just_audio_player.dart';
+import 'package:storii/features/player/logic/queue_providers.dart';
 import 'package:storii/l10n/gen/l10n.dart';
 
 late final AppLinks appLinks;
@@ -105,6 +106,9 @@ Future<AppAudioHandler> setupAudioService(ProviderContainer container) async {
       loadChildren: androidAuto.loadChildren,
       playItem: androidAuto.playItem,
       searchFn: androidAuto.search,
+      reloadLast: ({position}) => container
+          .read(queueProvider.notifier)
+          .playLastPlayed(initialPosition: position),
     ),
     config: AudioServiceConfig(
       androidNotificationChannelId: 'com.likhithpraveenk.storii.playback',

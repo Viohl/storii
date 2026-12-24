@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ## [Unreleased]
 
+## [v0.14.3-quilt.1] - 2026-12-24
+
+Quilt's fork of Storii, installed beside the original as "Storii Q".
+
+### Fixed
+
+- pressing play before a book has loaded no longer saves its place as zero
+- play after an error, or after the app was closed, loads the last book again from its saved place
+- presses while a book is loading are kept, not acted on twice
+- playback waits for the choice between the home and away address
+- playback history is read again at login instead of being replaced
+- downloaded books open after 3 seconds at most when the server doesn't answer
+- a dropped connection, or two token refreshes at once, no longer log you out
+
 ## [v0.14.3] - 2026-12-20
 
 ### Fixed
