@@ -61,7 +61,12 @@ class LibraryFiltersNotifier extends _$LibraryFiltersNotifier {
   }
 
   void setSortType(EnumHasValue type) {
-    state = state.copyWith(sortType: type);
+    // Last played starts with the newest, whichever way the last sort ran
+    final newestFirst = type == SeriesSort.lastPlayed;
+    state = state.copyWith(
+      sortType: type,
+      sortAscending: !newestFirst && state.sortAscending,
+    );
     if (!_rememberSort) return;
     switch (screen) {
       case .library:
@@ -74,6 +79,7 @@ class LibraryFiltersNotifier extends _$LibraryFiltersNotifier {
         _notifier.setAuthorSortValue(type as AuthorSort);
       case .series:
         _notifier.setSeriesSortValue(type as SeriesSort);
+        if (newestFirst) _notifier.setSeriesSortAscending(false);
     }
   }
 
@@ -121,6 +127,14 @@ extension FilterStateToParamsX on FilterState {
   }
 
   SeriesRequestParams toSeriesParams() {
+    // Sorted in the app, so ask for a steady order to sort from
+    if (sortType == SeriesSort.lastPlayed) {
+      return SeriesRequestParams(
+        desc: false,
+        filter: filter,
+        sort: SeriesSort.name.value,
+      );
+    }
     return SeriesRequestParams(
       desc: !sortAscending,
       filter: filter,

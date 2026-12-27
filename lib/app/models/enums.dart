@@ -53,6 +53,8 @@ enum AudiobookSort implements EnumHasValue {
 
 enum SeriesSort implements EnumHasValue {
   name('name'),
+  // The server can't sort series by progress; the app does it (series_sort.dart)
+  lastPlayed('lastPlayed'),
   addedAt('addedAt'),
   lastBookAdded('lastBookAdded'),
   lastBookUpdated('lastBookUpdated'),
@@ -70,6 +72,7 @@ enum SeriesSort implements EnumHasValue {
     addedAt => l10n.dateAdded,
     name => l10n.name,
     totalDuration => l10n.duration,
+    lastPlayed => l10n.lastPlayed,
     lastBookAdded => l10n.lastBookAdded,
     lastBookUpdated => l10n.lastBookUpdated,
     random => l10n.random,

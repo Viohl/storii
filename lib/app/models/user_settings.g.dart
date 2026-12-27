@@ -459,6 +459,7 @@ const _$AuthorSortEnumMap = {
 
 const _$SeriesSortEnumMap = {
   SeriesSort.name: 'name',
+  SeriesSort.lastPlayed: 'lastPlayed',
   SeriesSort.addedAt: 'addedAt',
   SeriesSort.lastBookAdded: 'lastBookAdded',
   SeriesSort.lastBookUpdated: 'lastBookUpdated',

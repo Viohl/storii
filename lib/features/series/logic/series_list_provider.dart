@@ -4,12 +4,14 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:storii/api/abs/abs_api.dart';
 import 'package:storii/app/logs/log_service.dart';
+import 'package:storii/app/models/enums.dart';
 import 'package:storii/app/providers/authenticated_user_provider.dart';
 import 'package:storii/app/providers/media_progress_map_provider.dart';
 import 'package:storii/app/providers/repository_providers.dart';
 import 'package:storii/app/providers/settings_provider.dart';
 import 'package:storii/features/library/logic/active_library_provider.dart';
 import 'package:storii/features/library/logic/library_filters_provider.dart';
+import 'package:storii/features/series/logic/series_sort.dart';
 import 'package:storii/shared/helpers/ref_extensions.dart';
 
 part 'series_list_provider.freezed.dart';
@@ -37,7 +39,7 @@ class SeriesListNotifier extends _$SeriesListNotifier {
       final progressMap = next.value;
       final current = state.value;
       if (progressMap == null || current == null) return;
-      final items = _applyProgress(current.items, progressMap);
+      final items = _arrange(_applyProgress(current.items, progressMap));
       if (listEquals(items, current.items)) return;
       state = AsyncData(current.copyWith(items: items));
     });
@@ -49,13 +51,29 @@ class SeriesListNotifier extends _$SeriesListNotifier {
     final libraryId = (await ref.watch(activeLibraryDetailsProvider.future))
         .library
         .id;
-    final baseParams = ref.watch(
-      libraryFiltersProvider(.series).select((s) => s.toSeriesParams()),
+    final (baseParams, sortType, _) = ref.watch(
+      libraryFiltersProvider(
+        .series,
+      ).select((s) => (s.toSeriesParams(), s.sortType, s.sortAscending)),
     );
-    final params = baseParams.copyWith(page: page, limit: pageSize);
     final user = await ref.read(authenticatedUserProvider.future);
     final repo = ref.read(libraryRepositoryProvider(user));
 
+    if (sortType == SeriesSort.lastPlayed) {
+      final all = await fetchAllSeries(
+        (page) => repo.getSeries(
+          libraryId,
+          baseParams.copyWith(page: page, limit: 100),
+        ),
+      );
+      final progressMap = await ref.read(mediaProgressMapProvider.future);
+      return PaginatedSeriesItems(
+        items: _arrange(_applyProgress(all, progressMap)),
+        hasMore: false,
+      );
+    }
+
+    final params = baseParams.copyWith(page: page, limit: pageSize);
     final response = await repo.getSeries(libraryId, params);
 
     final progressMap = await ref.read(mediaProgressMapProvider.future);
@@ -90,6 +108,12 @@ class SeriesListNotifier extends _$SeriesListNotifier {
       );
       state = AsyncData(current.copyWith(isLoadingMore: false));
     }
+  }
+
+  List<Series> _arrange(List<Series> series) {
+    final filters = ref.read(libraryFiltersProvider(.series));
+    if (filters.sortType != SeriesSort.lastPlayed) return series;
+    return sortByLastPlayed(series, ascending: filters.sortAscending);
   }
 
   List<Series> _applyProgress(

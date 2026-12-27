@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ## [Unreleased]
 
+## [v0.14.3-quilt.2] - 2026-12-27
+
+### Added
+
+- "Last Played" sort in the series list, newest first; series never played come last
+
 ## [v0.14.3-quilt.1] - 2026-12-24
 
 Quilt's fork of Storii, installed beside the original as "Storii Q".
