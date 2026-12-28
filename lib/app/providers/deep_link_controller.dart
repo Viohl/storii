@@ -2,7 +2,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:storii/app/config/router.dart';
 import 'package:storii/app/init.dart' as init;
 import 'package:storii/app/logs/log_service.dart';
+import 'package:storii/features/player/logic/audio_providers.dart';
 import 'package:storii/features/player/logic/queue_providers.dart';
+import 'package:storii/features/player/logic/session_notifier.dart';
 import 'package:storii/features/widget/logic/widget_controller.dart';
 
 part 'deep_link_controller.g.dart';
@@ -21,9 +23,21 @@ void deepLinkController(Ref ref) {
           final itemId = url.queryParameters['id'];
           final episodeId = url.queryParameters['episodeId'];
           if (itemId != null) {
-            await ref
-                .read(queueProvider.notifier)
-                .play(itemId: itemId, episodeId: episodeId);
+            final session = ref.read(sessionProvider);
+            final isCurrent =
+                session?.libraryItemId == itemId &&
+                session?.episodeId == episodeId &&
+                audioHandler.isLoaded;
+            if (isCurrent) {
+              // the queue leaves the media it has loaded alone, paused or not
+              if (!audioHandler.playbackState.value.playing) {
+                await audioHandler.play();
+              }
+            } else {
+              await ref
+                  .read(queueProvider.notifier)
+                  .play(itemId: itemId, episodeId: episodeId);
+            }
           }
 
         case 'play-last':

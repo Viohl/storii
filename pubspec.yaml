@@ -2,7 +2,7 @@ name: storii
 description: An audiobookshelf client
 publish_to: none
 
-version: 0.14.3-quilt.2+538
+version: 0.14.3-quilt.3+539
 
 environment:
   sdk: ^3.14.0

@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ## [Unreleased]
 
+## [v0.14.3-quilt.3] - 2026-12-29
+
+### Fixed
+
+- a play link to the book that's already loaded but paused plays it, instead of only opening the app
+
 ## [v0.14.3-quilt.2] - 2026-12-27
 
 ### Added
