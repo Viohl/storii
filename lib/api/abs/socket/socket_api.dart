@@ -18,12 +18,24 @@ enum SocketStatus {
   authFailed,
 }
 
+/// Where the socket of a server at [baseUrl] is. The client takes a path in the
+/// url itself for a namespace, which the server refuses, so a server in a
+/// subfolder needs it in the socket's own path
+@visibleForTesting
+({String origin, String path}) socketAddress(String baseUrl) {
+  final uri = Uri.parse(baseUrl);
+  final folder = uri.path.replaceFirst(RegExp(r'/+$'), '');
+  return (origin: uri.origin, path: '$folder/socket.io');
+}
+
 io.Socket _buildSocket(String baseUrl, Map<String, String>? headers) {
-  final options = io.OptionBuilder().setTransports([
-    'websocket',
-  ]).disableAutoConnect();
+  final address = socketAddress(baseUrl);
+  final options = io.OptionBuilder()
+      .setTransports(['websocket'])
+      .setPath(address.path)
+      .disableAutoConnect();
   if (headers != null) options.setExtraHeaders(headers);
-  return io.io(baseUrl, options.build());
+  return io.io(address.origin, options.build());
 }
 
 class SocketApi {

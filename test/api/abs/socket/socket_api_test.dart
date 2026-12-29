@@ -77,6 +77,29 @@ void _expectAuthTokens(FakeSocket socket, List<String> expected) {
 }
 
 void main() {
+  group('socketAddress', () {
+    test('a server at the root', () {
+      for (final url in ['http://abs.lan:13378', 'http://abs.lan:13378/']) {
+        expect(socketAddress(url), (
+          origin: 'http://abs.lan:13378',
+          path: '/socket.io',
+        ));
+      }
+    });
+
+    test('a server in a subfolder is not asked for a namespace', () {
+      for (final url in [
+        'https://example.com/audiobookshelf',
+        'https://example.com/audiobookshelf/',
+      ]) {
+        expect(socketAddress(url), (
+          origin: 'https://example.com',
+          path: '/audiobookshelf/socket.io',
+        ));
+      }
+    });
+  });
+
   group('SocketApi', () {
     group('auth handshake', () {
       late _SocketApiFixture fixture;

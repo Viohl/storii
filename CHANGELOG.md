@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ## [Unreleased]
 
+## [v0.15.0-quilt.2] - 2026-12-29
+
+### Fixed
+
+- a server whose address ends in a folder (…/audiobookshelf) no longer stays "Not connected to server"
+
 ## [v0.15.0-quilt.1] - 2026-12-29
 
 Storii 0.15.0, with everything Storii Q adds.
