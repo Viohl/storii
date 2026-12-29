@@ -1,0 +1,40 @@
+# Checks a branch meant for the original Storii the way its own CI does (formatting, generated code, analyser, tests),
+# started by hand with the branches' names. What build_runner and the formatter would change comes back as an artifact.
+name: Check branches for upstream
+
+on:
+  workflow_dispatch:
+    inputs:
+      branches:
+        description: 'A JSON list: ["fix/one","fix/two"]'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(inputs.branches) }}
+    name: ${{ matrix.branch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ matrix.branch }}
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version-file: ./pubspec.yaml
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart run build_runner build
+      - run: dart format .
+      - run: git diff > changes.patch; echo "PATCH-BEGIN"; cat changes.patch; echo "PATCH-END"
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+      - run: test ! -s changes.patch
