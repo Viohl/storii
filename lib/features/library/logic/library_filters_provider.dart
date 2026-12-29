@@ -115,6 +115,8 @@ extension FilterStateToParamsX on FilterState {
       desc: !sortAscending,
       filter: filter,
       collapseSeries: collapseSeries,
+      minified: true,
+      include: [.numEpisodesIncomplete],
     );
   }
 

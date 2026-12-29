@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ## [Unreleased]
 
+## [v0.15.0-quilt.1] - 2026-12-29
+
+Storii 0.15.0, with everything Storii Q adds.
+
 ## [v0.14.3-quilt.3] - 2026-12-29
 
 ### Fixed
@@ -31,6 +35,28 @@ Quilt's fork of Storii, installed beside the original as "Storii Q".
 - playback history is read again at login instead of being replaced
 - downloaded books open after 3 seconds at most when the server doesn't answer
 - a dropped connection, or two token refreshes at once, no longer log you out
+
+## [v0.15.0] - 2026-12-28
+
+### Added
+
+- configurable episode count badge on podcast library cards/tiles
+- remember episode sort & filter per podcast setting
+- play oldest unplayed episode first for serial podcasts
+- wheel color picker in app color
+- scroll to book when opening a series from book detail screen
+- configurable completed color and in-progress color in appearance settings
+- settings search with flash-to-tile scroll reveal
+- Android Auto home tab now lists all home shelves
+
+### Changed
+
+- moved offline mode toggle to server connection sheet
+- combined app color and theme style into single sheet
+- Now playing theme colors now match cover art more closely
+- moved the more button into the player header
+- updated full player UI
+- Android Auto browse items now render as grid
 
 ## [v0.14.3] - 2026-12-20
 
@@ -959,7 +985,8 @@ Quilt's fork of Storii, installed beside the original as "Storii Q".
 - Custom fonts support
 - Dynamic theme support
 
-[Unreleased]: https://github.com/likhithpraveenk/storii/compare/v0.14.3...HEAD
+[Unreleased]: https://github.com/likhithpraveenk/storii/compare/v0.15.0...HEAD
+[v0.15.0]: https://github.com/likhithpraveenk/storii/compare/v0.14.3...v0.15.0
 [v0.14.3]: https://github.com/likhithpraveenk/storii/compare/v0.14.2...v0.14.3
 [v0.14.2]: https://github.com/likhithpraveenk/storii/compare/v0.14.1...v0.14.2
 [v0.14.1]: https://github.com/likhithpraveenk/storii/compare/v0.14.0...v0.14.1

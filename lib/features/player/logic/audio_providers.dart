@@ -201,7 +201,7 @@ class AudioPlayerNotifier extends _$AudioPlayerNotifier {
         );
       }
 
-      final sources = await session.toAudioSources(
+      final sources = session.toAudioSources(
         repo,
         localPaths: localPaths,
         coverPath: coverPath,

@@ -38,7 +38,17 @@ jobs:
           printf 'keyAlias=storii\nstorePassword=%s\nkeyPassword=%s\nstoreFile=release.keystore\n' \
             "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > android/key.properties
       - run: flutter build apk --release --split-per-abi --target-platform=android-arm64 --no-pub
+      # Only main is released; a branch (a trial of a new upstream version, say) is built and tested, and its APK kept a
+      # week with the run
+      - name: Keep a branch's APK
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: storii-q-trial
+          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          retention-days: 7
       - name: Publish
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
