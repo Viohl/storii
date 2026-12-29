@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/).
 
 ## [Unreleased]
 
+## [v0.15.0-quilt.3] - 2026-12-29
+
+### Fixed
+
+- opening the app after Android had closed it no longer follows the last link again (a play link started playing by itself)
+
 ## [v0.15.0-quilt.2] - 2026-12-29
 
 ### Fixed
