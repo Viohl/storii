@@ -73,6 +73,26 @@ void main() {
       expect(events, isEmpty);
     });
 
+    test(
+      'logging in reads the stored history instead of replacing it',
+      () async {
+        store.seed(user.id, mediaItemId, [event(timestamp: DateTime(2026))]);
+        final current = NotifierProvider<_User, UserDomain?>(_User.new);
+        container = ProviderContainer(
+          overrides: [
+            currentUserProvider.overrideWith((ref) => ref.watch(current)),
+            historyLimitProvider.overrideWithValue(10),
+            playbackHistoryStoreProvider.overrideWithValue(store),
+          ],
+        );
+        addTearDown(container.dispose);
+        expect(await state(), isEmpty);
+        container.read(current.notifier).set(user);
+        await notifier().addEvent(event(timestamp: DateTime(2026, 2)));
+        expect(await store.get(user.id, mediaItemId), hasLength(2));
+      },
+    );
+
     test('hydrates from the store when a user is present', () async {
       final seeded = [event(timestamp: DateTime(2026))];
       store.seed(user.id, mediaItemId, seeded);
@@ -230,4 +250,11 @@ void main() {
       expect(store.removeCalls, 1);
     });
   });
+}
+
+class _User extends Notifier<UserDomain?> {
+  @override
+  UserDomain? build() => null;
+
+  void set(UserDomain? user) => state = user;
 }

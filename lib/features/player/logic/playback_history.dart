@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:storii/app/models/playback_event.dart';
 import 'package:storii/app/providers/settings_provider.dart';
@@ -11,9 +12,10 @@ class PlaybackHistoryNotifier extends _$PlaybackHistoryNotifier {
 
   @override
   Future<List<PlaybackEvent>> build(String mediaItemId) async {
-    final user = ref.read(currentUserProvider);
-    if (user == null) return const [];
-    final events = await _store.get(user.id, mediaItemId);
+    // watched, so that history is read again at login rather than replaced
+    final userId = ref.watch(currentUserProvider.select((u) => u?.id));
+    if (userId == null) return const [];
+    final events = await _store.get(userId, mediaItemId);
     return events ?? const [];
   }
 
