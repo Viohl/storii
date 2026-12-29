@@ -60,7 +60,7 @@ final class LibraryFiltersNotifierProvider
 }
 
 String _$libraryFiltersNotifierHash() =>
-    r'adb37d3747fa84f6f6911db6d2ab07dde39c3160';
+    r'7750c0bc28098e00aafac29722bb5927b908860f';
 
 final class LibraryFiltersNotifierFamily extends $Family
     with

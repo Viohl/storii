@@ -52,9 +52,8 @@ class SeriesListNotifier extends _$SeriesListNotifier {
         .library
         .id;
     final (baseParams, sortType, _) = ref.watch(
-      libraryFiltersProvider(
-        .series,
-      ).select((s) => (s.toSeriesParams(), s.sortType, s.sortAscending)),
+      libraryFiltersProvider(.series)
+          .select((s) => (s.toSeriesParams(), s.sortType, s.sortAscending)),
     );
     final user = await ref.read(authenticatedUserProvider.future);
     final repo = ref.read(libraryRepositoryProvider(user));

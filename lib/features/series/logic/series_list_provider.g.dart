@@ -34,7 +34,7 @@ final class SeriesListNotifierProvider
 }
 
 String _$seriesListNotifierHash() =>
-    r'4fa32ace0569b72e0d581f3ae5c4f81a6eeed5a5';
+    r'd26de3f80fd7feb57d21d7a806c18dc0790be5c7';
 
 abstract class _$SeriesListNotifier
     extends $AsyncNotifier<PaginatedSeriesItems> {

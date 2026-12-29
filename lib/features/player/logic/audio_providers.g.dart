@@ -508,7 +508,7 @@ final class AudioPlayerNotifierProvider
 }
 
 String _$audioPlayerNotifierHash() =>
-    r'ebd0dae72ed58090ff2cbcc6ec0f9d75d61d0aff';
+    r'3fa82ec4d22e1f4d1cb639f1f1dd90c26eda7aff';
 
 abstract class _$AudioPlayerNotifier extends $Notifier<AudioPlayerState> {
   AudioPlayerState build();
