@@ -40,7 +40,8 @@ class SessionSyncWatcher extends _$SessionSyncWatcher {
           ).notifier,
         ),
         getSyncInterval: () => ref.read(networkAwareSyncIntervalProvider),
-        getPosition: () => audioHandler.currentPosition,
+        getPosition: () =>
+            audioHandler.positionFor(session.libraryItemId, session.episodeId),
         isPlaying: () => ref.read(isPlayingProvider),
         onSync: (listened, position, {closing = false}) => ref
             .read(sessionProvider.notifier)

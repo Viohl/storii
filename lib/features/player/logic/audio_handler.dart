@@ -29,6 +29,19 @@ class AppAudioHandler extends BaseAudioHandler {
   final AppAudioPlayer _player;
   PositionResolver resolver = PositionResolver.empty;
 
+  /// Media whose sources are being loaded, and media that has loaded.
+  /// The player's position only means anything once its media has loaded
+  ({String itemId, String? episodeId})? _pending;
+  ({String itemId, String? episodeId})? _loaded;
+
+  /// The player failed since its media last became ready
+  bool _needsReload = false;
+
+  /// A load is in progress; a play press meanwhile is kept for when it ends
+  int? _loading;
+  int _loadCount = 0;
+  bool _playRequested = false;
+
   final _eventController = StreamController<AudioHandlerEvent>.broadcast();
   final _errorController = StreamController<AppPlaybackError>.broadcast();
 
@@ -62,6 +75,9 @@ class AppAudioHandler extends BaseAudioHandler {
   ])
   searchFn;
 
+  /// Loads the last played media again, from [position] if it is known
+  final Future<void> Function({Duration? position}) reloadLast;
+
   AppPlaybackStatus? _lastStatus;
 
   bool _pausedByInterruption = false;
@@ -84,11 +100,14 @@ class AppAudioHandler extends BaseAudioHandler {
     required this.loadChildren,
     required this.playItem,
     required this.searchFn,
+    required this.reloadLast,
   }) {
     // initial playback event
     playbackState.add(PlaybackState(speed: speed));
     _player.stateStream.listen((state) {
       // log('state stream: $state');
+      _trackLoad(state);
+
       if (state.status == .completed) _eventController.add(.complete);
       if (state.status == .buffering) _eventController.add(.buffering);
       if (_lastStatus == .buffering && state.status == .ready) {
@@ -260,9 +279,51 @@ class AppAudioHandler extends BaseAudioHandler {
 
   Stream<AppPlaybackError> get errors => _errorController.stream;
 
-  // position for sync operations
   Duration get currentPosition =>
       resolver.globalPositionFromTrack(_player.index, _player.position);
+
+  /// Position for sync operations. Null until this very media has loaded, as
+  /// the player then reports zero, or a position in the media before it
+  Duration? positionFor(String itemId, String? episodeId) {
+    if (_loaded != (itemId: itemId, episodeId: episodeId)) return null;
+    final index = _player.index;
+    if (index == null || resolver.isEmpty) return null;
+    return currentPosition;
+  }
+
+  bool get isLoaded => _loaded != null && !_needsReload;
+
+  void _trackLoad(AppPlaybackState state) {
+    if (state.error != null || state.status == .error) {
+      _pending = null;
+      _needsReload = true;
+    } else if (state.status == .ready) {
+      if (_pending != null) {
+        _loaded = _pending;
+        _pending = null;
+        _needsReload = false;
+      } else if (_loaded != null) {
+        _needsReload = false;
+      }
+    }
+  }
+
+  bool get isLoading => _loading != null;
+
+  int beginLoad() {
+    _playRequested = false;
+    return _loading = ++_loadCount;
+  }
+
+  /// Returns whether play was pressed while loading. Does nothing if a later
+  /// load has taken over
+  bool endLoad(int load) {
+    if (_loading != load) return false;
+    final requested = _playRequested;
+    _loading = null;
+    _playRequested = false;
+    return requested;
+  }
 
   Stream<Duration> get positionStream => _player.positionStream
       .map(
@@ -304,12 +365,17 @@ class AppAudioHandler extends BaseAudioHandler {
     await _player.setVolume(volume.clamp(0.0, 1.0));
   }
 
-  Future<void> setSources(
+  /// Returns whether the sources could be loaded
+  Future<bool> setSources(
     List<AppAudioSource> sources, {
     required int initialIndex,
     required Duration initialPosition,
   }) async {
     final trackItems = sources.map((s) => s.tag).toList();
+
+    _loaded = null;
+    _pending = null;
+    _needsReload = false;
 
     resolver = PositionResolver.from(trackItems);
     final chapterItems = resolver.chapters
@@ -318,11 +384,22 @@ class AppAudioHandler extends BaseAudioHandler {
 
     queue.add(chapterItems);
 
-    await _player.setAudioSources(
+    final loaded = await _player.setAudioSources(
       sources,
       initialIndex: initialIndex,
       initialPosition: initialPosition,
     );
+
+    final extras = trackItems.firstOrNull?.extras;
+    final itemId = extras?['itemId'] as String?;
+    if (itemId == null || !loaded) {
+      _needsReload = true;
+      return false;
+    }
+    _needsReload = false;
+    _pending = (itemId: itemId, episodeId: extras?['episodeId'] as String?);
+    _trackLoad(_player.state);
+    return true;
   }
 
   @override
@@ -381,7 +458,7 @@ class AppAudioHandler extends BaseAudioHandler {
   ]) => searchFn(query, extras);
 
   Future<void> togglePlay() async {
-    if (_player.isPlaying) {
+    if (_player.isPlaying && !_needsReload) {
       await pause();
     } else {
       await play();
@@ -390,12 +467,33 @@ class AppAudioHandler extends BaseAudioHandler {
 
   @override
   Future<void> play() async {
+    if (isLoading) {
+      _playRequested = true;
+      return;
+    }
+    _trackLoad(_player.state);
+    if (!isLoaded) {
+      final position = _loaded != null ? currentPosition : null;
+      try {
+        await reloadLast(position: position == Duration.zero ? null : position);
+      } catch (e, st) {
+        LogService.log(
+          'could not reload last played',
+          level: .error,
+          source: 'AppAudioHandler',
+          originalError: e,
+          stackTrace: st,
+        );
+      }
+      return;
+    }
     _eventController.add(.play);
     await _player.play();
   }
 
   @override
   Future<void> pause() async {
+    _playRequested = false;
     _eventController.add(.pause);
     await _player.pause();
   }
@@ -500,6 +598,9 @@ class AppAudioHandler extends BaseAudioHandler {
     queue.add([]);
     mediaItem.add(null);
     resolver = PositionResolver.empty;
+    _loaded = null;
+    _pending = null;
+    _needsReload = false;
   }
 
   @override

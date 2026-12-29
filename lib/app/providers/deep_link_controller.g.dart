@@ -49,4 +49,4 @@ final class DeepLinkControllerProvider
 }
 
 String _$deepLinkControllerHash() =>
-    r'915862e9aa76cb532367ad6aa3632df6e58d0e6f';
+    r'bb92efd653c81a417fcc4da11b971c70bb4a8f99';

@@ -84,6 +84,20 @@ bool isServerOffline(Ref ref) {
 
 @Riverpod(keepAlive: true)
 class ActiveServerUrl extends _$ActiveServerUrl {
+  Future<void> _resolving = Future.value();
+
+  /// Completes once the choice between the local and remote address is made
+  Future<void> get settled async {
+    try {
+      await ref
+          .read(connectivityStreamProvider.future)
+          .timeout(const Duration(seconds: 2));
+    } catch (_) {}
+    // let the connection type listener start its check
+    await Future<void>.delayed(Duration.zero);
+    await _resolving;
+  }
+
   @override
   Uri build() {
     final user = ref.watch(currentUserProvider);
@@ -99,13 +113,13 @@ class ActiveServerUrl extends _$ActiveServerUrl {
         state = user.serverUrl;
         return;
       }
-      _resolve(localUrl, user.serverUrl);
+      _resolving = _resolve(localUrl, user.serverUrl);
     });
 
     final canCheck = ref.read(
       connectionTypeProvider.select((c) => c == .wifi || c == .ethernet),
     );
-    if (canCheck) _resolve(localUrl, user.serverUrl);
+    if (canCheck) _resolving = _resolve(localUrl, user.serverUrl);
 
     return user.serverUrl;
   }

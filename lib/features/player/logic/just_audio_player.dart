@@ -123,7 +123,7 @@ class JustAudioPlayer implements AppAudioPlayer {
   Future<void> stop() => _player.stop();
 
   @override
-  Future<void> setAudioSources(
+  Future<bool> setAudioSources(
     List<AppAudioSource> sources, {
     required int initialIndex,
     required Duration initialPosition,
@@ -160,6 +160,7 @@ class JustAudioPlayer implements AppAudioPlayer {
         initialIndex: initialIndex,
         initialPosition: initialPosition,
       );
+      return true;
     } on PlayerException catch (e) {
       LogService.log(
         'Error code: ${e.code}; message: ${e.message}',
@@ -189,6 +190,7 @@ class JustAudioPlayer implements AppAudioPlayer {
         _errorController.add(error);
       }
     }
+    return false;
   }
 
   AppPlaybackError? _classifyMessage(String? message) {

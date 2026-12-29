@@ -124,15 +124,21 @@ class QueueNotifier extends _$QueueNotifier {
         (s) => s?.libraryItemId == itemId && s?.episodeId == episodeId,
       ),
     );
-    if (isActiveSession) {
+    if (isActiveSession && (audioHandler.isLoaded || audioHandler.isLoading)) {
       LogService.log(
         'selected media is currently playing',
         source: 'QueueNotifier',
       );
       return;
     }
+    final previous = state;
     state = const QueueState();
-    await addToQueue(itemId: itemId, episodeId: episodeId);
+    try {
+      await addToQueue(itemId: itemId, episodeId: episodeId);
+    } catch (_) {
+      state = previous;
+      rethrow;
+    }
     await playFromIndex(
       0,
       initialPosition: initialPosition,
@@ -141,7 +147,7 @@ class QueueNotifier extends _$QueueNotifier {
     );
   }
 
-  Future<void> playLastPlayed() async {
+  Future<void> playLastPlayed({Duration? initialPosition}) async {
     final current = state.current;
     if (current == null) {
       LogService.log('No last played found', source: 'QueueNotifier');
@@ -151,9 +157,11 @@ class QueueNotifier extends _$QueueNotifier {
       (e) => e.itemId == current.itemId && e.episodeId == current.episodeId,
     );
     if (index != -1) {
-      await playFromIndex(index);
+      await playFromIndex(index, initialPosition: initialPosition);
     } else {
-      await play(itemId: current.itemId, episodeId: current.episodeId);
+      // kept with the queue, so nothing has to be fetched
+      state = QueueState(items: [current]);
+      await playFromIndex(0, initialPosition: initialPosition);
     }
   }
 
